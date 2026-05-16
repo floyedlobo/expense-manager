@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | Accounts Tracker{% endblock %}
+
+{% block content %}
+<section class="page-stack">
+    <section class="hero-card">
+        <div class="hero-copy">
+            <span class="badge">Monthly Summary</span>
+            <h2>See this month’s money picture without digging through the workflow</h2>
+            <p>{{ month_start|date:'F Y' }} summary for wages, loans given, yearly fund holding, and business spending.</p>
+        </nav>
+        <div class="stats-grid">
+            <article class="stat-card">
+                <span class="muted">Expenses this month</span>
+                <strong>{{ settings.currency_label|default:'Rs' }} {{ dashboard_metrics.expenses_this_month }}</strong>
+                <span class="muted">All wages paid, loans given, and business spend</span>
+            </article>
+            <article class="stat-card">
+                <span class="muted">Wages paid this month</span>
+                <strong>{{ settings.currency_label|default:'Rs' }} {{ dashboard_metrics.wages_paid_this_month }}</strong>
+                <span class="muted">Recorded wage payouts so far</span>
+            </article>
+            <article class="stat-card">
+                <span class="muted">Loans given this month</span>
+                <strong>{{ settings.currency_label|default:'Rs' }} {{ dashboard_metrics.advances_this_month }}</strong>
+                <span class="muted">Worker loans issued this month</span>
+            </article>
+            <article class="stat-card">
+                <span class="muted">Open loan balance</span>
+                <strong>{{ settings.currency_label|default:'Rs' }} {{ dashboard_metrics.outstanding_advances }}</strong>
+                <span class="muted">Money still to recover from workers</span>
+            </article>
+        </div>
+    </section>
+
+    <section class="stats-detail-grid">
+        <article class="metric-card">
+            <span class="metric-title">Business spend</span>
+            <strong>{{ settings.currency_label|default:'Rs' }} {{ dashboard_metrics.business_spend_this_month }}</strong>
+            <div class="data-points">
+                <div class="data-point"><span>Workers</span><span>{{ dashboard_metrics.active_workers }}</span></div>
+                <div class="data-point"><span>Wages due now</span><span>{{ settings.currency_label|default:'Rs' }} {{ dashboard_metrics.total_wages_due }}</span></div>
+                <div class="data-point"><span>Workers still due</span><span>{{ dashboard_metrics.workers_with_due }}</span></div>
+                <div class="data-point"><span>Open loans</span><span>{{ dashboard_metrics.active_loans }}</span></div>
+            </div>
+        </article>
+        <article class="metric-card">
+            <span class="metric-title">Quick actions</span>
+            <strong>{{ today|date:'d M Y' }}</strong>
+            <div class="attention-actions">
+                <a class="button primary" href="{% url 'cash-entry' %}">Open expenses</a>
+                <a class="button" href="{% url 'workers' %}">Open workers</a>
+                <a class="button secondary" href="{% url 'attendance-entry' %}">Open check-in</a>
+            </div>
+        </article>
+    </section>
+
+    <section class="detail-grid">
+        <article class="card">
+            <h2>Workers due this month</h2>
+            <div class="list">
+                {% for item in top_due_workers %}
+                    <div class="list-item">
+                        <div class="item-row">
+                            <strong>{{ item.worker.name }}</strong>
+                            <span class="pill">Due {{ settings.currency_label|default:'Rs' }} {{ item.due_summary.wages_due }}</span>
+                        </div>
+                        <div class="muted">Earned {{ settings.currency_label|default:'Rs' }} {{ item.due_summary.earned_wages }} · Paid {{ settings.currency_label|default:'Rs' }} {{ item.due_summary.paid_wages }}</div>
+                    </div>
+                {% empty %}
+                    <div class="list-item">No worker has unpaid wages recorded for this month.</div>
+                {% endfor %}
+            </div>
+        </article>
+
+        <article class="card">
+            <h2>Open worker loans</h2>
+            <div class="list">
+                {% for item in active_loan_summaries %}
+                    <div class="list-item">
+                        <div class="item-row">
+                            <strong>{{ item.worker.name }}</strong>
+                            <span class="pill">{{ settings.currency_label|default:'Rs' }} {{ item.outstanding_amount }}</span>
+                        </div>
+                        <div class="muted">Daily recovery {{ settings.currency_label|default:'Rs' }} {{ item.daily_repayment_rate }}</div>
+                    </div>
+                {% empty %}
+                    <div class="list-item">No open loans right now.</div>
+                {% endfor %}
+            </div>
+        </article>
+    </section>
+</section>
+{% endblock %}

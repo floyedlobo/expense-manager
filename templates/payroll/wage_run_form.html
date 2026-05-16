@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Pay Worker | Expense Manager{% endblock %}
+
+{% block content %}
+<section class="page-stack">
+    <section class="hero-card">
+        <div class="hero-copy">
+            <span class="badge">Worker payment</span>
+            <h2>Review the worker settlement before you record it</h2>
+            <p>Attendance adds daily wages. This screen automatically holds the yearly fund amount and collects loan repayments before showing the cash payout.</p>
+        </div>
+    </section>
+
+    <section class="screen-grid">
+        <section class="card">
+            <h2>Worker settlement</h2>
+            {% if selected_worker %}
+                <div class="note-banner">
+                    <div>
+                        <strong>{{ selected_worker.name }}</strong>
+                        <div class="muted">Worker preselected from the worker view or summary screen.</div>
+                    </div>
+                    <a class="button secondary" href="{% url 'wage-run-create' %}">Change worker</a>
+                </div>
+            {% endif %}
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_div }}
+                <div class="inline-actions">
+                    <button class="button" type="submit">Preview</button>
+                    {% if summary %}
+                        <button class="primary" type="submit" name="confirm" value="1">Save payment</button>
+                    {% endif %}
+                </div>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>Preview</h2>
+            {% if summary %}
+                <div class="list">
+                    <div class="list-item">
+                        <strong>Week</strong>
+                        <div class="muted">{{ summary.week_start|date:'d M Y' }} to {{ summary.week_end|date:'d M Y' }}</div>
+                    </div>
+                    <div class="list-item">
+                        <strong>Payable days</strong>
+                        <div class="muted">{{ summary.payable_days }}</div>
+                    </div>
+                    <div class="list-item">
+                        <strong>Gross earned</strong>
+                        <div class="muted">{{ settings.currency_label|default:'Rs' }} {{ summary.gross_wage }}</div>
+                    </div>
+                    <div class="list-item">
+                        <strong>Yearly fund holdback</strong>
+                        <div class="muted">{{ settings.currency_label|default:'Rs' }} {{ summary.yearly_fund_amount }}{% if summary.payable_days %} from {{ summary.payable_days }} payable days{% endif %}</div>
+                    </div>
+                    <div class="list-item">
+                        <strong>Loan recovery now</strong>
+                        <div class="muted">{{ settings.currency_label|default:'Rs' }} {{ summary.loan_deduction_amount }}</div>
+                    </div>
+                    <div class="list-item">
+                        <strong>Cash to pay now</strong>
+                        <div class="muted">{{ settings.currency_label|default:'Rs' }} {{ summary.net_payable }}</div>
+                    </div>
+                    <div class="list-item">
+                        <strong>Loan balance after payment</strong>
+                        <div class="muted">{{ settings.currency_label|default:'Rs' }} {{ summary.loan_balance_after }}</div>
+                    </div>
+                    <div class="list-item">
+                        <strong>Yearly fund balance after payment</strong>
+                        <div class="muted">{{ settings.currency_label|default:'Rs' }} {{ summary.yearly_fund_balance_after }}</div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="list-item">Submit the form to preview this worker's settlement.</div>
+            {% endif %}
+        </section>
+    </section>
+</section>
+{% endblock %}

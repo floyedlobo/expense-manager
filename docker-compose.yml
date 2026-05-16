@@ -1,0 +1,18 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: accounts-web
+    ports:
+      - "8000:8000"
+    environment:
+      DJANGO_DEBUG: "true"
+      DJANGO_SECRET_KEY: "django-insecure-docker-dev-key-change-me"
+      DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1,0.0.0.0,host.docker.internal,account.floyed.in"
+      DJANGO_CSRF_TRUSTED_ORIGINS: "http://localhost,http://127.0.0.1,https://account.floyed.in"
+      DJANGO_DB_NAME: "/data/db.sqlite3"
+      DJANGO_TIME_ZONE: "Asia/Kolkata"
+    volumes:
+      - /data:/data
+    restart: unless-stopped

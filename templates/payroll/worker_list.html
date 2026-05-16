@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Workers | Accounts Tracker{% endblock %}
+
+{% block content %}
+<section class="page-stack">
+    <section class="hero-card">
+        <div class="hero-copy">
+            <span class="badge">Roster</span>
+            <h2>Workers are the center of every settlement</h2>
+            <p>Each worker account now revolves around four actions: attendance, wage payout, yearly fund holding, and loan recovery.</p>
+        </div>
+    </section>
+
+    <section class="screen-grid">
+        <section class="card">
+            <h2>Add worker</h2>
+            <p class="muted">Create the profile once. The worker becomes available across check-in, expenses, and payment flows.</p>
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_div }}
+                <button class="primary" type="submit">Save worker</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <div class="section-heading">
+                <div>
+                    <h2>Roster</h2>
+                    <p class="muted">Tap into a worker profile or jump straight into the next action.</p>
+                </div>
+                <span class="pill">{{ workers|length }} total</span>
+            </div>
+            <div class="roster-list">
+                {% for item in worker_cards %}
+                    <article class="roster-item">
+                        <div class="item-row">
+                            <div>
+                                <strong>{{ item.worker.name }}</strong>
+                                <p class="muted">Daily wage {{ settings.currency_label|default:'Rs' }} {{ item.worker.daily_wage }} · Fund/day {{ settings.currency_label|default:'Rs' }} {{ item.worker.daily_fund_withholding }} · 6-day week {{ settings.currency_label|default:'Rs' }} {{ item.worker.weekly_wage }}</p>
+                            </div>
+                            <span class="status-badge{% if not item.worker.is_active %} is-off{% endif %}">{% if item.worker.is_active %}Active{% else %}Inactive{% endif %}</span>
+                        </div>
+                        <div class="issue-pills">
+                            <span class="pill">Cash due {{ settings.currency_label|default:'Rs' }} {{ item.due_summary.cash_due }}</span>
+                            <span class="status-badge is-unmarked">Fund held {{ settings.currency_label|default:'Rs' }} {{ item.yearly_fund_balance }}</span>
+                            <span class="status-badge{% if item.outstanding_advance %} is-off{% endif %}">Loan {{ settings.currency_label|default:'Rs' }} {{ item.outstanding_advance }}</span>
+                        </div>
+                        <div class="actions-row">
+                            <a class="button secondary" href="{% url 'worker-detail' item.worker.pk %}">Open profile</a>
+                            {% if item.worker.is_active %}
+                                <a class="button" href="{% url 'attendance-entry' %}?month={% now 'Y-m' %}&date={% now 'Y-m-d' %}">Check-In</a>
+                                <a class="button" href="{% url 'cash-entry' %}?worker={{ item.worker.pk }}">Transactions</a>
+                                <a class="button primary" href="{% url 'wage-run-create' %}?worker={{ item.worker.pk }}">Settle pay</a>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% empty %}
+                    <div class="list-item">No workers yet.</div>
+                {% endfor %}
+            </div>
+        </section>
+    </section>
+</section>
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Expenses | Expense Manager{% endblock %}
+
+{% block content %}
+<section class="page-stack">
+    <section class="hero-card">
+        <div class="hero-copy">
+            <span class="badge">Money Entry</span>
+            {% if is_worker_mode %}
+                <h2>Record {{ selected_worker.name }}'s worker transactions</h2>
+                <p>Keep this screen focused on direct wage payments, yearly fund payouts, and new loans for this worker.</p>
+            {% else %}
+                <h2>Record worker payments, loans, purchases, bills, and taxes from one place</h2>
+                <p>Worker fund holding now happens automatically during settlement. Use this screen for direct wage payments, business spending, and new worker loans.</p>
+            {% endif %}
+        </div>
+        <div class="category-strip">
+            <div class="category-pill">
+                <strong>{{ settings.currency_label|default:'Rs' }} {{ expense_totals.loans_outstanding }}</strong>
+                <span class="supporting-text">Loans still outstanding</span>
+            </div>
+            <div class="category-pill">
+                <strong>{{ settings.currency_label|default:'Rs' }} {{ expense_totals.wages_this_week }}</strong>
+                <span class="supporting-text">{% if is_worker_mode %}Cash paid this week{% else %}Wages paid this week{% endif %}</span>
+            </div>
+            <div class="category-pill">
+                <strong>{{ settings.currency_label|default:'Rs' }} {% if is_worker_mode %}{{ expense_totals.fund_balance }}{% else %}{{ expense_totals.advances_this_week }}{% endif %}</strong>
+                <span class="supporting-text">{% if is_worker_mode %}Yearly fund held now{% else %}Loans given this week{% endif %}</span>
+            </div>
+            <div class="category-pill">
+                <strong>{{ settings.currency_label|default:'Rs' }} {% if is_worker_mode %}{{ expense_totals.fund_payouts_this_week }}{% else %}{{ expense_totals.business_this_week }}{% endif %}</strong>
+                <span class="supporting-text">{% if is_worker_mode %}Fund payouts this week{% else %}Purchases, bills, taxes this week{% endif %}</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="screen-grid">
+        <section class="card form-stack">
+            <h2>{% if is_worker_mode %}New worker transaction{% else %}New money entry{% endif %}</h2>
+            {% if selected_worker %}
+                <div class="note-banner">
+                    <div>
+                        <strong>{{ selected_worker.name }}</strong>
+                        <div class="muted">This screen now stays on worker-only transactions. Use change worker to go back to the mixed business page.</div>
+                    </div>
+                    <a class="button secondary" href="{% url 'cash-entry' %}">Change worker</a>
+                </div>
+            {% endif %}
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="form_name" value="expense">
+                {{ expense_form.as_div }}
+                <button class="primary" type="submit">Save money entry</button>
+            </form>
+        </section>
+
+        <section class="card form-stack">
+            <h2>{% if is_worker_mode %}New loan for {{ selected_worker.name }}{% else %}New worker loan{% endif %}</h2>
+            <div class="loan-metrics">
+                <div class="loan-metric">
+                    <strong>Daily rate matters</strong>
+                    <span class="supporting-text">Set how much will be recovered from the worker each day.</span>
+                </div>
+                <div class="loan-metric">
+                    <strong>Auto repayment</strong>
+                    <span class="supporting-text">Weekly deductions now allocate back into open loans.</span>
+                </div>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="form_name" value="loan">
+                {{ loan_form.as_div }}
+                <button class="primary" type="submit">Save loan</button>
+            </form>
+        </section>
+    </section>
+
+    <section class="detail-grid">
+        <section class="card">
+            <h2>{% if is_worker_mode %}Open loans for {{ selected_worker.name }}{% else %}Open worker loans{% endif %}</h2>
+            <div class="loan-list">
+                {% for item in active_loan_summaries %}
+                    <article class="loan-card">
+                        <div class="item-row">
+                            <strong>{{ item.worker.name }}</strong>
+                            <span class="pill">Balance {{ settings.currency_label|default:'Rs' }} {{ item.outstanding_amount }}</span>
+                        </div>
+                        <div class="supporting-text">Loan {{ settings.currency_label|default:'Rs' }} {{ item.principal_amount }} · Repaid {{ settings.currency_label|default:'Rs' }} {{ item.amount_repaid }}</div>
+                        <div class="supporting-text">Daily repayment {{ settings.currency_label|default:'Rs' }} {{ item.daily_repayment_rate }}{% if item.expected_completion_date %} · Est. finish {{ item.expected_completion_date|date:'d M Y' }}{% endif %}</div>
+                    </article>
+                {% empty %}
+                    <div class="list-item">No worker loans are open right now.</div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>{% if is_worker_mode %}Recent worker transactions{% else %}Recent expense activity{% endif %}</h2>
+            <div class="list">
+                {% for entry in recent_entries %}
+                    <div class="list-item">
+                        <div class="item-row">
+                            <strong>{% if entry.worker %}{{ entry.worker.name }}{% else %}{{ entry.category }}{% endif %}</strong>
+                            <span class="pill">{{ settings.currency_label|default:'Rs' }} {{ entry.amount }}</span>
+                        </div>
+                        <div class="muted">{{ entry.get_entry_type_display }} · {{ entry.category }} · {{ entry.entry_date|date:'d M Y' }}</div>
+                    </div>
+                {% empty %}
+                    <div class="list-item">No money entries or loans yet.</div>
+                {% endfor %}
+            </div>
+        </section>
+    </section>
+</section>
+{% endblock %}

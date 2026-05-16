@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+
+{% block title %}Attendance | Accounts Tracker{% endblock %}
+
+{% block content %}
+<section class="page-stack">
+    <section class="hero-card">
+        <div class="hero-copy">
+            <span class="badge">Check-In</span>
+            <h2>Open the month, tap a date, then select who was present</h2>
+            <p>Use one phone-friendly calendar for the month. Opening a date shows a single checklist for the full crew.</p>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="calendar-toolbar">
+            <div>
+                <h2>Month check-in</h2>
+                <p class="muted">{{ month_start|date:'F Y' }}. Each day shows how many workers were present and how many still have no mark.</p>
+            </div>
+            <form method="get" class="calendar-filter-form">
+                <label for="attendance-month">Pick month</label>
+                <div class="date-picker-row">
+                    <input id="attendance-month" type="month" name="month" value="{{ display_month_value }}">
+                    <button class="button secondary" type="submit">Go</button>
+                </div>
+            </form>
+        </div>
+        <div class="calendar-nav">
+            <a class="button secondary" href="{% url 'attendance-entry' %}?month={{ previous_month|date:'Y-m' }}">Previous month</a>
+            <a class="button" href="{% url 'attendance-entry' %}?month={{ today|date:'Y-m' }}">This month</a>
+            <a class="button secondary" href="{% url 'attendance-entry' %}?month={{ next_month|date:'Y-m' }}">Next month</a>
+        </div>
+        <div class="attendance-legend muted">
+            <span class="month-token month-token-present">P present</span>
+            <span class="month-token month-token-unmarked">? unmarked</span>
+            <span class="month-token month-token-absent">A absent</span>
+        </div>
+        <div class="board-scroll">
+            <div class="month-calendar">
+                <div class="month-grid month-weekdays">
+                    {% for label in weekday_labels %}
+                        <div class="attendance-day-header">
+                            <span class="attendance-day-label">{{ label }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+                {% for week in month_weeks %}
+                    <div class="month-grid">
+                        {% for day in week %}
+                            <a class="month-cell{% if not day.is_current_month %} is-outside{% endif %}{% if day.unmarked_count %} is-incomplete{% elif day.absent_count %} has-absence{% endif %}{% if show_day_editor and day.date == selected_date %} is-selected{% endif %}" href="{% url 'attendance-entry' %}?month={{ month_start|date:'Y-m' }}&date={{ day.date|date:'Y-m-d' }}">
+                                <div class="month-cell-head">
+                                    <span class="month-cell-date">{{ day.date|date:'j' }}</span>
+                                    {% if day.unmarked_count %}
+                                        <span class="month-token month-token-unmarked">? {{ day.unmarked_count }}</span>
+                                    {% elif day.absent_count %}
+                                        <span class="month-token month-token-absent">A {{ day.absent_count }}</span>
+                                    {% endif %}
+                                </div>
+                                <div class="month-cell-count">
+                                    <strong>{{ day.present_count }}</strong>
+                                    <span class="month-cell-count-label">P</span>
+                                </div>
+                                {% if day.absent_count and day.unmarked_count %}
+                                    <div class="month-cell-summary">
+                                        <span class="month-token month-token-absent">A {{ day.absent_count }}</span>
+                                    </div>
+                                {% endif %}
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    {% if show_day_editor %}
+        <section class="card">
+            <div class="section-heading">
+                <div>
+                    <h2>{{ selected_date|date:'l, d M Y' }}</h2>
+                    <p class="muted">Select the workers who were present. Workers left unchecked will be saved as absent for this date.</p>
+                </div>
+                <a class="button secondary" href="{% url 'attendance-entry' %}?month={{ month_start|date:'Y-m' }}">Back to month</a>
+            </div>
+
+            <div class="summary-grid">
+                <article class="stat-card">
+                    <span class="muted">Present</span>
+                    <strong>{{ daily_summary.present_count }}</strong>
+                    <span class="muted">Workers marked present</span>
+                </article>
+                <article class="stat-card">
+                    <span class="muted">Absent</span>
+                    <strong>{{ daily_summary.absent_count }}</strong>
+                    <span class="muted">Workers marked absent</span>
+                </article>
+                <article class="stat-card">
+                    <span class="muted">Unmarked</span>
+                    <strong>{{ daily_summary.unmarked_count }}</strong>
+                    <span class="muted">Workers not saved yet</span>
+                </article>
+            </div>
+
+            <form method="post" class="form-stack">
+                {% csrf_token %}
+                <input type="hidden" name="month" value="{{ month_start|date:'Y-m' }}">
+                <input type="hidden" name="date" value="{{ selected_date|date:'Y-m-d' }}">
+                <div class="day-roster">
+                    {% for row in daily_attendance_rows %}
+                        <label class="day-row">
+                            <div class="item-row">
+                                <div>
+                                    <strong>{{ row.worker.name }}</strong>
+                                    <p class="muted">Current status: {{ row.status }}</p>
+                                </div>
+                                <div class="worker-inline-links">
+                                    <input type="checkbox" name="present_worker_ids" value="{{ row.worker.pk }}" {% if row.status_key == 'present' %}checked{% endif %}>
+                                    <span class="status-badge{% if row.status_key == 'absent' %} is-off{% elif row.status_key == 'unmarked' %} is-unmarked{% endif %}">{% if row.status_key == 'present' %}Present{% else %}Select present{% endif %}</span>
+                                    <a class="button secondary button-compact" href="{% url 'worker-detail' row.worker.pk %}">Profile</a>
+                                </div>
+                            </div>
+                        </label>
+                    {% empty %}
+                        <div class="list-item">No active workers yet. Add workers first to start tracking attendance.</div>
+                    {% endfor %}
+                </div>
+                {% if daily_attendance_rows %}
+                    <button class="primary" type="submit">Save check-in</button>
+                {% endif %}
+            </form>
+        </section>
+    {% endif %}
+
+    <section class="card">
+        <h2>Recent check-ins</h2>
+        <div class="list">
+            {% for entry in recent_entries %}
+                <div class="list-item">
+                    <div class="item-row">
+                        <strong>{{ entry.worker.name }}</strong>
+                        <span class="status-badge{% if not entry.present %} is-off{% endif %}">{% if entry.present %}Present{% else %}Absent{% endif %}</span>
+                    </div>
+                    <div class="muted">{{ entry.work_date|date:'d M Y' }}</div>
+                </div>
+            {% empty %}
+                <div class="list-item">No attendance entries yet.</div>
+            {% endfor %}
+        </div>
+    </section>
+</section>
+{% endblock %}

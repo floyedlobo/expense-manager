@@ -1,0 +1,1171 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#2f6fb6">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Accounts">
+    <link rel="manifest" href="{% url 'web-manifest' %}">
+    <link rel="icon" href="{% static 'icons/icon-192.svg' %}" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{% static 'icons/icon-192.svg' %}">
+    <title>{% block title %}Accounts Tracker{% endblock %}</title>
+    <style>
+        :root {
+            --bg: #edf4fd;
+            --bg-strong: #d7e4f5;
+            --surface: rgba(250, 252, 255, 0.92);
+            --surface-strong: #ffffff;
+            --surface-accent: #eaf3ff;
+            --ink: #16202d;
+            --muted: #5f7188;
+            --accent: #2f6fb6;
+            --accent-deep: #1b4d86;
+            --accent-soft: #d8e8fb;
+            --highlight: #8cb8f2;
+            --danger: #b65461;
+            --border: rgba(84, 107, 138, 0.18);
+            --shadow: 0 24px 60px rgba(27, 49, 79, 0.14);
+            --radius: 28px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Trebuchet MS", "Gill Sans", sans-serif;
+            font-size: 18px;
+            line-height: 1.6;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at top left, rgba(47, 111, 182, 0.18), transparent 30%),
+                radial-gradient(circle at top right, rgba(140, 184, 242, 0.28), transparent 24%),
+                linear-gradient(180deg, #dfeafb 0%, var(--bg) 28%, #f7fbff 100%);
+            padding-bottom: 6rem;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font: inherit;
+        }
+
+        .app-shell {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 1.2rem 1.2rem 0;
+        }
+
+        .app-frame {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .topbar {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .brand {
+            display: grid;
+            gap: 1rem;
+            padding: 1.2rem;
+            background:
+                linear-gradient(135deg, rgba(47, 111, 182, 0.95), rgba(27, 77, 134, 0.94)),
+                var(--accent);
+            border-radius: 32px;
+            box-shadow: var(--shadow);
+            color: #f7fffc;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .brand::after {
+            content: "";
+            position: absolute;
+            inset: auto -2rem -3rem auto;
+            width: 10rem;
+            height: 10rem;
+            background: rgba(140, 184, 242, 0.26);
+            border-radius: 50%;
+        }
+
+        .brand-copy {
+            position: relative;
+            z-index: 1;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            width: fit-content;
+            padding: 0.35rem 0.7rem;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.16);
+            color: #eefcf8;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-size: 0.82rem;
+        }
+
+        .brand h1,
+        .hero-card h2,
+        .card h2,
+        .card h3 {
+            margin: 0;
+            font-family: "Iowan Old Style", "Palatino Linotype", serif;
+            letter-spacing: -0.02em;
+        }
+
+        .brand h1 {
+            font-size: clamp(2.2rem, 4vw, 3.3rem);
+            margin-top: 0.3rem;
+        }
+
+        .brand p {
+            margin: 0.45rem 0 0;
+            max-width: 42rem;
+            color: rgba(247, 255, 252, 0.86);
+            font-size: 1.12rem;
+        }
+
+        .brand-stats {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.75rem;
+        }
+
+        .brand-stat {
+            padding: 0.85rem 0.95rem;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(10px);
+        }
+
+        .brand-stat strong {
+            display: block;
+            font-size: 1.3rem;
+        }
+
+        .brand-stat span {
+            color: rgba(247, 255, 252, 0.74);
+            font-size: 0.96rem;
+        }
+
+        .nav-rail {
+            display: none;
+            gap: 0.75rem;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+        }
+
+        .nav-link,
+        .button,
+        button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            min-height: 3.45rem;
+            padding: 0.95rem 1.15rem;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            background: var(--surface-strong);
+            color: var(--ink);
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 700;
+            transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+        }
+
+        .nav-link:hover,
+        .button:hover,
+        button:hover {
+            transform: translateY(-1px);
+        }
+
+        .nav-link.active,
+        .button.primary,
+        button.primary {
+            background: var(--accent);
+            color: #f8fffd;
+            border-color: var(--accent);
+        }
+
+        .button.secondary {
+            background: var(--surface-accent);
+            color: var(--accent-deep);
+            border-color: rgba(47, 111, 182, 0.18);
+        }
+
+        .logout-form {
+            display: contents;
+        }
+
+        .messages,
+        .errorlist,
+        .helptext {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .messages {
+            display: grid;
+            gap: 0.7rem;
+        }
+
+        .messages li {
+            padding: 1rem 1.15rem;
+            border-radius: 18px;
+            background: rgba(216, 232, 251, 0.92);
+            color: var(--accent-deep);
+            border: 1px solid rgba(47, 111, 182, 0.16);
+            font-size: 1rem;
+        }
+
+        .page-stack,
+        .list,
+        .inline-actions,
+        form,
+        .screen-grid,
+        .panel-grid,
+        .stats-grid,
+        .quick-grid,
+        .roster-list,
+        .detail-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .card,
+        .hero-card {
+            background: var(--surface);
+            border: 1px solid rgba(255, 255, 255, 0.72);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1.3rem;
+            backdrop-filter: blur(14px);
+        }
+
+        .hero-card {
+            background:
+                linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(234, 243, 255, 0.92)),
+                var(--surface);
+        }
+
+        .hero-copy {
+            display: grid;
+            gap: 0.65rem;
+        }
+
+        .hero-card p,
+        .muted {
+            color: var(--muted);
+        }
+
+        .hero-card p,
+        .card p,
+        .card h2,
+        .card h3 {
+            margin-top: 0;
+        }
+
+        .card h2,
+        .hero-card h2 {
+            font-size: clamp(1.6rem, 2.4vw, 2.15rem);
+        }
+
+        .card h3 {
+            font-size: clamp(1.35rem, 2vw, 1.7rem);
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        }
+
+        .stat-card {
+            padding: 1rem;
+            border-radius: 22px;
+            background: var(--surface-strong);
+            border: 1px solid rgba(47, 111, 182, 0.1);
+        }
+
+        .stat-card strong,
+        .stat {
+            display: block;
+            font-size: clamp(2rem, 3.4vw, 2.7rem);
+            line-height: 1.05;
+            margin: 0.25rem 0;
+            font-family: "Iowan Old Style", "Palatino Linotype", serif;
+        }
+
+        .stat-card span,
+        .metric-card span,
+        .quick-card span,
+        .list-item,
+        .roster-item,
+        .muted {
+            font-size: 1rem;
+        }
+
+        .quick-grid {
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        }
+
+        .quick-card {
+            display: grid;
+            gap: 0.45rem;
+            padding: 1rem;
+            border-radius: 24px;
+            background: var(--surface-strong);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .quick-card strong {
+            font-size: 1.15rem;
+        }
+
+        .badge,
+        .pill,
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            width: fit-content;
+            padding: 0.35rem 0.7rem;
+            border-radius: 999px;
+            font-size: 0.94rem;
+            line-height: 1;
+        }
+
+        .badge,
+        .pill {
+            background: var(--accent-soft);
+            color: var(--accent-deep);
+        }
+
+        .status-badge {
+            background: rgba(47, 111, 182, 0.12);
+            color: var(--accent-deep);
+        }
+
+        .status-badge.is-off {
+            background: rgba(182, 74, 65, 0.12);
+            color: var(--danger);
+        }
+
+        .status-badge.is-unmarked {
+            background: rgba(99, 113, 119, 0.12);
+            color: var(--muted);
+        }
+
+        .list-item,
+        .roster-item {
+            padding: 0.95rem;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.76);
+            border: 1px solid var(--border);
+        }
+
+        .list-item > :last-child,
+        .roster-item > :last-child,
+        .card > :last-child {
+            margin-bottom: 0;
+        }
+
+        .section-heading,
+        .item-row,
+        .actions-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .item-row {
+            align-items: flex-start;
+        }
+
+        form {
+            gap: 0.9rem;
+        }
+
+        form > div,
+        label {
+            display: grid;
+            gap: 0.35rem;
+            font-weight: 600;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 1.05rem 1rem;
+            border-radius: 16px;
+            border: 1px solid rgba(84, 107, 138, 0.2);
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--ink);
+            font-size: 1.02rem;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: 2px solid rgba(47, 111, 182, 0.18);
+            border-color: rgba(47, 111, 182, 0.4);
+        }
+
+        input[type="checkbox"] {
+            width: 1.1rem;
+            height: 1.1rem;
+            padding: 0;
+            margin-top: 0.2rem;
+        }
+
+        textarea {
+            min-height: 5.5rem;
+            resize: vertical;
+        }
+
+        .helptext {
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .errorlist {
+            color: var(--danger);
+            font-size: 1rem;
+        }
+
+        .section-tabs,
+        .stats-detail-grid,
+        .attention-list,
+        .issue-pills,
+        .data-points {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .section-tabs {
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        }
+
+        .section-tab {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 3.4rem;
+            padding: 0.95rem 1rem;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            color: var(--accent-deep);
+            box-shadow: var(--shadow);
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .section-tab.is-active {
+            background: var(--accent);
+            color: #f8fffd;
+            border-color: var(--accent);
+        }
+
+        .stats-detail-grid {
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        }
+
+        .metric-card,
+        .attention-item {
+            padding: 1.15rem;
+            border-radius: 24px;
+            background: var(--surface-strong);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .metric-card strong {
+            display: block;
+            margin-top: 0.35rem;
+            font-size: clamp(1.8rem, 2.8vw, 2.3rem);
+            line-height: 1.1;
+            font-family: "Iowan Old Style", "Palatino Linotype", serif;
+        }
+
+        .metric-title {
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-size: 0.84rem;
+        }
+
+        .attention-list {
+            gap: 0.85rem;
+        }
+
+        .calendar-toolbar,
+        .calendar-nav,
+        .summary-grid,
+        .day-roster,
+        .day-status-actions,
+        .attention-actions,
+        .worker-inline-links,
+        .date-picker-row,
+        .month-grid,
+        .loan-list,
+        .loan-metrics,
+        .category-strip,
+        .form-stack {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .calendar-toolbar {
+            align-items: end;
+        }
+
+        .calendar-filter-form {
+            display: grid;
+            gap: 0.55rem;
+        }
+
+        .date-picker-row {
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: center;
+        }
+
+        .calendar-nav,
+        .summary-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .attendance-legend {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .day-row-form {
+            display: block;
+        }
+
+        .day-row {
+            display: grid;
+            gap: 0.95rem;
+            padding: 1rem;
+            border-radius: 24px;
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .day-row.is-focused,
+        .attendance-board-row.is-focused {
+            border-color: rgba(47, 111, 182, 0.42);
+            background: rgba(234, 243, 255, 0.96);
+        }
+
+        .day-status-actions,
+        .attention-actions {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .day-status-button,
+        .button-compact {
+            min-height: 2.9rem;
+            padding: 0.75rem 0.9rem;
+        }
+
+        .day-status-button.is-active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        .day-status-button.is-off {
+            background: rgba(182, 74, 65, 0.14);
+            color: var(--danger);
+            border-color: rgba(182, 74, 65, 0.22);
+        }
+
+        .day-status-button.is-clear {
+            background: rgba(99, 113, 119, 0.1);
+            color: var(--muted);
+            border-color: rgba(99, 113, 119, 0.2);
+        }
+
+        .worker-inline-links {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .form-stack {
+            align-content: start;
+        }
+
+        .category-strip,
+        .loan-metrics {
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        }
+
+        .category-pill,
+        .loan-metric,
+        .loan-card {
+            padding: 0.9rem 1rem;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.82);
+            border: 1px solid rgba(47, 111, 182, 0.1);
+            box-shadow: var(--shadow);
+        }
+
+        .category-pill strong,
+        .loan-metric strong {
+            display: block;
+            font-size: 1.15rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .loan-list {
+            gap: 0.85rem;
+        }
+
+        .loan-card {
+            display: grid;
+            gap: 0.7rem;
+        }
+
+        .supporting-text {
+            color: var(--muted);
+            font-size: 0.96rem;
+        }
+
+        .issue-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.55rem;
+        }
+
+        .data-points {
+            gap: 0.65rem;
+        }
+
+        .data-point {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            font-size: 1rem;
+        }
+
+        .note-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            padding: 0.95rem 1rem;
+            border-radius: 20px;
+            background: var(--surface-accent);
+            border: 1px solid rgba(47, 111, 182, 0.16);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .attendance-board {
+            display: grid;
+            gap: 0.85rem;
+            min-width: 620px;
+        }
+
+        .board-scroll {
+            overflow-x: auto;
+            padding-bottom: 0.2rem;
+        }
+
+        .attendance-board-row {
+            display: grid;
+            gap: 0.85rem;
+            padding: 0.95rem;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.76);
+            border: 1px solid var(--border);
+        }
+
+        .attendance-board-days {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 0.55rem;
+        }
+
+        .attendance-day,
+        .attendance-day-header {
+            display: grid;
+            gap: 0.3rem;
+            justify-items: center;
+            text-align: center;
+            padding: 0.7rem 0.45rem;
+            border-radius: 18px;
+            min-height: 4.25rem;
+        }
+
+        .attendance-day {
+            background: var(--surface-strong);
+            border: 1px solid rgba(47, 111, 182, 0.08);
+        }
+
+        .attendance-day-header {
+            min-height: auto;
+            padding: 0.2rem 0.35rem;
+        }
+
+        .month-calendar {
+            display: grid;
+            gap: 0.55rem;
+            min-width: 620px;
+        }
+
+        .month-grid {
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+        }
+
+        .month-cell {
+            display: grid;
+            gap: 0.25rem;
+            align-content: space-between;
+            min-height: 6rem;
+            padding: 0.55rem;
+            border-radius: 20px;
+            background: var(--surface-strong);
+            border: 1px solid rgba(47, 111, 182, 0.08);
+        }
+
+        .month-cell-head,
+        .month-cell-summary,
+        .month-cell-count {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .month-cell-head {
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .month-cell-date {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--muted);
+            line-height: 1;
+        }
+
+        .month-cell-count {
+            align-items: flex-end;
+        }
+
+        .month-cell strong {
+            font-size: 1.4rem;
+            line-height: 1;
+            font-family: "Iowan Old Style", "Palatino Linotype", serif;
+        }
+
+        .month-cell-count-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: var(--accent-deep);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            line-height: 1;
+            padding-bottom: 0.1rem;
+        }
+
+        .month-cell-summary {
+            min-height: 0.9rem;
+        }
+
+        .month-token {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.2rem;
+            width: fit-content;
+            padding: 0.18rem 0.4rem;
+            border-radius: 999px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            line-height: 1;
+            white-space: nowrap;
+        }
+
+        .month-token-present {
+            background: rgba(47, 111, 182, 0.12);
+            color: var(--accent-deep);
+        }
+
+        .month-token-unmarked {
+            background: rgba(99, 113, 119, 0.12);
+            color: var(--muted);
+        }
+
+        .month-token-absent {
+            background: rgba(182, 74, 65, 0.12);
+            color: var(--danger);
+        }
+
+        .month-cell.is-incomplete {
+            box-shadow: inset 0 0 0 1px rgba(99, 113, 119, 0.18);
+        }
+
+        .month-cell.has-absence {
+            box-shadow: inset 0 0 0 1px rgba(182, 74, 65, 0.16);
+        }
+
+        .month-cell.is-outside {
+            opacity: 0.38;
+        }
+
+        .month-cell.is-selected {
+            border-color: rgba(47, 111, 182, 0.42);
+            background: rgba(234, 243, 255, 0.96);
+        }
+
+        .attendance-day-label {
+            font-size: 0.84rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .attendance-day-date {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .attendance-summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.55rem;
+        }
+
+        .data-table th,
+        .data-table td {
+            text-align: left;
+            padding: 0.8rem 0.45rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+
+        .tabbar {
+            position: fixed;
+            left: 50%;
+            bottom: 1rem;
+            transform: translateX(-50%);
+            width: min(680px, calc(100vw - 1.5rem));
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.55rem;
+            padding: 0.65rem;
+            border-radius: 26px;
+            background: rgba(18, 35, 62, 0.92);
+            box-shadow: 0 18px 40px rgba(18, 35, 62, 0.26);
+            backdrop-filter: blur(16px);
+        }
+
+        .tabbar a {
+            display: grid;
+            gap: 0.2rem;
+            justify-items: center;
+            padding: 0.75rem 0.45rem;
+            border-radius: 18px;
+            color: rgba(247, 255, 252, 0.72);
+            font-size: 0.9rem;
+        }
+
+        .tabbar a.active {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+        }
+
+        .mobile-logout {
+            position: fixed;
+            right: 1rem;
+            bottom: 6.25rem;
+            z-index: 10;
+        }
+
+        .mobile-logout button {
+            min-height: 3.1rem;
+            padding: 0.8rem 1.1rem;
+            border-radius: 999px;
+            background: rgba(18, 35, 62, 0.94);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 18px 40px rgba(18, 35, 62, 0.26);
+        }
+
+        .desktop-only {
+            display: none;
+        }
+
+        @media (min-width: 760px) {
+            body {
+                padding-bottom: 2rem;
+            }
+
+            .brand {
+                padding: 1.5rem;
+            }
+
+            .brand-stats {
+                max-width: 40rem;
+            }
+
+            .desktop-only {
+                display: grid;
+            }
+
+            .nav-rail {
+                display: grid;
+            }
+
+            .screen-grid,
+            .panel-grid,
+            .detail-grid {
+                grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+            }
+
+            .calendar-toolbar {
+                grid-template-columns: minmax(0, 1fr) auto;
+            }
+
+            .tabbar {
+                display: none;
+            }
+
+            .mobile-logout {
+                display: none;
+            }
+        }
+
+        @media (max-width: 759px) {
+            .brand-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .section-heading,
+            .item-row,
+            .actions-row,
+            .note-banner {
+                align-items: flex-start;
+            }
+
+            .data-table th:nth-child(4),
+            .data-table td:nth-child(4) {
+                display: none;
+            }
+
+            .calendar-nav,
+            .summary-grid,
+            .day-status-actions,
+            .attention-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .section-tabs {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .date-picker-row {
+                grid-template-columns: 1fr;
+            }
+
+            .app-shell {
+                padding-inline: 0.9rem;
+            }
+
+            .board-scroll {
+                overflow-x: visible;
+            }
+
+            .attendance-board,
+            .month-calendar {
+                min-width: 0;
+            }
+
+            .attendance-board-days,
+            .month-grid {
+                grid-template-columns: repeat(7, minmax(0, 1fr));
+            }
+
+            .attendance-day,
+            .attendance-day-header {
+                min-height: 3.15rem;
+                padding: 0.45rem 0.2rem;
+                border-radius: 14px;
+            }
+
+            .attendance-day-label {
+                font-size: 0.68rem;
+                letter-spacing: 0.03em;
+            }
+
+            .attendance-day-date {
+                font-size: 0.82rem;
+            }
+
+            .attendance-day .status-badge,
+            .attendance-summary .status-badge,
+            .attendance-summary .pill {
+                font-size: 0.72rem;
+                padding: 0.25rem 0.45rem;
+            }
+
+            .month-cell {
+                min-height: 4.35rem;
+                padding: 0.35rem 0.3rem;
+                border-radius: 14px;
+            }
+
+            .month-cell-date {
+                font-size: 0.66rem;
+            }
+
+            .month-cell strong {
+                font-size: 0.98rem;
+            }
+
+            .month-cell-count-label {
+                font-size: 0.54rem;
+            }
+
+            .month-token {
+                font-size: 0.54rem;
+                padding: 0.12rem 0.26rem;
+            }
+
+            .attendance-legend {
+                gap: 0.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <div class="app-frame">
+            <header class="topbar">
+                <div class="brand">
+                    <div class="brand-copy">
+                        <span class="eyebrow">Phone-First Accounts</span>
+                        <h1>Expense Manager</h1>
+                        <p>Track worker pay, yearly fund holdbacks, loans, and business spending from a simpler phone-first app shell.</p>
+                    </div>
+                    {% if user.is_authenticated %}
+                        <div class="brand-stats">
+                            <div class="brand-stat">
+                                <strong>Expense first</strong>
+                                <span>Home keeps the month summary close while workers and expenses stay one tap away.</span>
+                            </div>
+                            <div class="brand-stat">
+                                <strong>Worker due view</strong>
+                                <span>Each worker now shows daily wage, cash due, fund held, and loan balance together.</span>
+                            </div>
+                            <div class="brand-stat">
+                                <strong>PWA ready</strong>
+                                <span>Install it on a phone and work from the same mobile shell already in place.</span>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+                {% if user.is_authenticated %}
+                    {% with current=request.resolver_match.url_name %}
+                        <nav class="nav-rail desktop-only">
+                            <a class="nav-link{% if current == 'dashboard' %} active{% endif %}" href="{% url 'dashboard' %}">Home</a>
+                            <a class="nav-link{% if current == 'workers' or current == 'worker-detail' %} active{% endif %}" href="{% url 'workers' %}">Workers</a>
+                            <a class="nav-link{% if current == 'attendance-entry' %} active{% endif %}" href="{% url 'attendance-entry' %}">Check-In</a>
+                            <a class="nav-link{% if current == 'cash-entry' %} active{% endif %}" href="{% url 'cash-entry' %}">Expenses</a>
+                            <form class="logout-form" method="post" action="{% url 'logout' %}">
+                                {% csrf_token %}
+                                <button type="submit">Logout</button>
+                            </form>
+                        </nav>
+                    {% endwith %}
+                {% endif %}
+            </header>
+
+            {% if messages %}
+                <ul class="messages">
+                    {% for message in messages %}
+                        <li>{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    {% if user.is_authenticated %}
+        {% with current=request.resolver_match.url_name %}
+            <form class="mobile-logout" method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit">Sign out</button>
+            </form>
+            <nav class="tabbar">
+                <a class="{% if current == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">
+                    <strong>Home</strong>
+                    <span>Overview</span>
+                </a>
+                <a class="{% if current == 'workers' or current == 'worker-detail' %}active{% endif %}" href="{% url 'workers' %}">
+                    <strong>Workers</strong>
+                    <span>Roster</span>
+                </a>
+                <a class="{% if current == 'attendance-entry' %}active{% endif %}" href="{% url 'attendance-entry' %}">
+                    <strong>Check In</strong>
+                    <span>Calendar</span>
+                </a>
+                <a class="{% if current == 'cash-entry' %}active{% endif %}" href="{% url 'cash-entry' %}">
+                    <strong>Expenses</strong>
+                    <span>Payments</span>
+                </a>
+            </nav>
+        {% endwith %}
+    {% endif %}
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register("{% url 'service-worker' %}").catch(function (error) {
+                    console.warn('Service worker registration failed.', error);
+                });
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0d7a64">
+    <title>Offline | Accounts Tracker</title>
+    <style>
+        :root {
+            --bg: #f3eee4;
+            --surface: #fffdf8;
+            --ink: #172329;
+            --muted: #637177;
+            --accent: #0d7a64;
+            --accent-soft: #d6efe8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 1.5rem;
+            font-family: "Trebuchet MS", "Gill Sans", sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at top left, rgba(13, 122, 100, 0.18), transparent 30%),
+                linear-gradient(180deg, #ecdfca 0%, var(--bg) 100%);
+        }
+
+        .offline-card {
+            width: min(30rem, 100%);
+            padding: 1.4rem;
+            border-radius: 28px;
+            background: var(--surface);
+            box-shadow: 0 24px 60px rgba(37, 31, 23, 0.12);
+        }
+
+        .badge {
+            display: inline-flex;
+            padding: 0.35rem 0.7rem;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-size: 0.8rem;
+        }
+
+        h1 {
+            margin: 0.8rem 0 0.5rem;
+            font-family: "Iowan Old Style", "Palatino Linotype", serif;
+            font-size: 2rem;
+        }
+
+        p {
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        a {
+            display: inline-flex;
+            margin-top: 0.6rem;
+            padding: 0.9rem 1rem;
+            border-radius: 18px;
+            background: var(--accent);
+            color: #fff;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <main class="offline-card">
+        <span class="badge">Offline mode</span>
+        <h1>Accounts Tracker is temporarily offline</h1>
+        <p>Your last loaded screens can still open from cache, but fresh data needs a network connection. Reconnect and refresh to continue working.</p>
+        <a href="/">Try again</a>
+    </main>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Accounts Tracker icon</title>
+  <desc id="desc">Rounded square with ledger lines and a check mark.</desc>
+  <rect width="512" height="512" rx="120" fill="#0d7a64"/>
+  <circle cx="392" cy="118" r="62" fill="#f3bf68"/>
+  <rect x="106" y="110" width="228" height="292" rx="46" fill="#fffdf8"/>
+  <rect x="148" y="168" width="144" height="24" rx="12" fill="#0d7a64" opacity="0.9"/>
+  <rect x="148" y="230" width="144" height="24" rx="12" fill="#0d7a64" opacity="0.55"/>
+  <rect x="148" y="292" width="88" height="24" rx="12" fill="#0d7a64" opacity="0.4"/>
+  <path d="M322 316l38 38 82-104" fill="none" stroke="#f3bf68" stroke-linecap="round" stroke-linejoin="round" stroke-width="34"/>
+</svg>

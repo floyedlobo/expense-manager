@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ worker.name }} | Expense Manager{% endblock %}
+
+{% block content %}
+<section class="page-stack">
+    <section class="hero-card">
+        <div class="hero-copy">
+            <span class="badge">Worker account</span>
+            <h2>{{ worker.name }}</h2>
+            <p>Attendance adds daily wages. Settlements turn that balance into cash paid, yearly fund held, and loan recovery.</p>
+        </div>
+        <div class="stats-grid">
+            <article class="stat-card">
+                <span class="muted">Daily wage</span>
+                <strong>{{ settings.currency_label|default:'Rs' }} {{ worker.daily_wage }}</strong>
+                <span class="muted">Fund/day {{ settings.currency_label|default:'Rs' }} {{ worker.daily_fund_withholding }}</span>
+            </article>
+            <article class="stat-card">
+                <span class="muted">Cash due this month</span>
+                <strong>{{ settings.currency_label|default:'Rs' }} {{ wage_due_summary.cash_due }}</strong>
+                <span class="muted">Earned {{ settings.currency_label|default:'Rs' }} {{ wage_due_summary.earned_wages }} across {{ wage_due_summary.payable_days }} payable days</span>
+            </article>
+            <article class="stat-card">
+                <span class="muted">Yearly fund held</span>
+                <strong>{{ settings.currency_label|default:'Rs' }} {{ yearly_fund_balance }}</strong>
+                <span class="muted">Balance kept aside for annual payout</span>
+            </article>
+            <article class="stat-card">
+                <span class="muted">Outstanding loan</span>
+                <strong>{{ settings.currency_label|default:'Rs' }} {{ outstanding_advance }}</strong>
+                <span class="muted">Balance still to recover from this worker</span>
+            </article>
+        </div>
+        <div class="actions-row">
+            <a class="button" href="{% url 'attendance-entry' %}?month={{ today|date:'Y-m' }}&date={{ today|date:'Y-m-d' }}">Open check-in</a>
+            <a class="button" href="{% url 'cash-entry' %}?worker={{ worker.pk }}">Open transactions</a>
+            <a class="button primary" href="{% url 'wage-run-create' %}?worker={{ worker.pk }}">Settle this week</a>
+            <a class="button secondary" href="{% url 'workers' %}">Back to roster</a>
+        </div>
+        <div class="note-banner">
+            <strong>Settlement shortcut</strong>
+            <span class="muted">Uses the current week starting {{ current_week_start|date:'d M Y' }}.</span>
+        </div>
+        {% if worker.notes %}
+            <div class="note-banner">
+                <strong>Notes</strong>
+                <span class="muted">{{ worker.notes }}</span>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="detail-grid">
+        <article class="card">
+            <h2>Account summary this month</h2>
+            <div class="list">
+                <div class="list-item">
+                    <strong>Payable days</strong>
+                    <div class="muted">{{ wage_due_summary.payable_days }} days counted. Mondays are excluded.</div>
+                </div>
+                <div class="list-item">
+                    <strong>Earned so far</strong>
+                    <div class="muted">{{ settings.currency_label|default:'Rs' }} {{ wage_due_summary.earned_wages }}</div>
+                </div>
+                <div class="list-item">
+                    <strong>Cash paid so far</strong>
+                    <div class="muted">{{ settings.currency_label|default:'Rs' }} {{ wage_due_summary.paid_wages }}</div>
+                </div>
+                <div class="list-item">
+                    <strong>Yearly fund held this month</strong>
+                    <div class="muted">{{ settings.currency_label|default:'Rs' }} {{ wage_due_summary.fund_holdbacks }}</div>
+                </div>
+                <div class="list-item">
+                    <strong>Yearly fund paid out this month</strong>
+                    <div class="muted">{{ settings.currency_label|default:'Rs' }} {{ wage_due_summary.fund_payouts }}</div>
+                </div>
+                <div class="list-item">
+                    <strong>Loan recovery this month</strong>
+                    <div class="muted">{{ settings.currency_label|default:'Rs' }} {{ wage_due_summary.loan_deductions }}</div>
+                </div>
+                <div class="list-item">
+                    <strong>Cash still due</strong>
+                    <div class="muted">{{ settings.currency_label|default:'Rs' }} {{ wage_due_summary.cash_due }}</div>
+                </div>
+            </div>
+        </article>
+
+        <article class="card">
+            <h2>Account timeline</h2>
+            <div class="list">
+                {% for item in account_timeline %}
+                    <div class="list-item">
+                        <div class="item-row">
+                            <strong>{{ item.title }}</strong>
+                            <span class="{{ item.badge_class }}">{{ item.badge }}</span>
+                        </div>
+                        <div class="muted">{{ item.date|date:'d M Y' }} · {{ item.summary }}{% if item.category %} · {{ item.category }}{% endif %}{% if item.notes %} · {{ item.notes }}{% endif %}</div>
+                        {% if item.impact_points %}
+                            <div class="data-points">
+                                {% for point in item.impact_points %}
+                                    <div class="data-point"><span>{{ point.label }} change</span><span>{{ settings.currency_label|default:'Rs' }} {{ point.amount }}</span></div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="data-points">
+                            {% for point in item.balance_points %}
+                                <div class="data-point"><span>{{ point.label }} after</span><span>{{ settings.currency_label|default:'Rs' }} {{ point.amount }}</span></div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="list-item">No account activity yet.</div>
+                {% endfor %}
+            </div>
+        </article>
+
+        <article class="card">
+            <h2>Loan tracker</h2>
+            <div class="loan-list">
+                {% for item in loan_summaries %}
+                    <article class="loan-card">
+                        <div class="item-row">
+                            <strong>Loan on {{ item.loan.issued_on|date:'d M Y' }}</strong>
+                            <span class="pill">Balance {{ settings.currency_label|default:'Rs' }} {{ item.outstanding_amount }}</span>
+                        </div>
+                        <div class="supporting-text">Principal {{ settings.currency_label|default:'Rs' }} {{ item.principal_amount }} · Repaid {{ settings.currency_label|default:'Rs' }} {{ item.amount_repaid }}</div>
+                        <div class="supporting-text">Daily repayment {{ settings.currency_label|default:'Rs' }} {{ item.daily_repayment_rate }}{% if item.expected_completion_date %} · Est. finish {{ item.expected_completion_date|date:'d M Y' }}{% endif %}</div>
+                    </article>
+                {% empty %}
+                    <div class="list-item">No loans recorded for this worker.</div>
+                {% endfor %}
+            </div>
+        </article>
+    </section>
+</section>
+{% endblock %}
