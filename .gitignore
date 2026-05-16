@@ -1,0 +1,21 @@
+# Ignore backups created by the redeploy script
+/backups/
+
+# Python/Django common
+__pycache__/
+*.py[cod]
+*.sqlite3
+env/
+.venv/
+.env
+
+# Byte-compiled / optimized / DLL files
+*.so
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+
+# Docker
+*.log

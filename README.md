@@ -63,6 +63,40 @@ Notes:
 - To stop the app, run `docker compose down`.
 - To access it over a LAN IP or domain, extend `DJANGO_ALLOWED_HOSTS` in `docker-compose.yml`.
 
+## Redeploy on server
+
+When the code is already checked out on the server, redeploy the current checkout with:
+
+```bash
+bash scripts/redeploy.sh
+```
+
+Recommended flow:
+
+1. Pull the latest code:
+   ```bash
+   git pull --ff-only
+   ```
+2. Redeploy:
+   ```bash
+   bash scripts/redeploy.sh
+   ```
+
+What the script does:
+
+- Verifies `docker` and `docker compose` are available.
+- Backs up `/data/db.sqlite3` into `backups/` if the database file exists.
+- Stops the current Compose services, removes any leftover conflicting container name, then rebuilds and restarts the stack.
+- Prints Compose status and fails if the `web` service is not running.
+- Shows recent container logs automatically if the redeploy fails.
+
+Optional environment variables:
+
+- `BACKUP_DB=0` to skip the SQLite backup step.
+- `DB_PATH=/path/to/db.sqlite3` to override the database file location.
+- `SERVICE_NAME=web` to check a different Compose service after restart.
+- `CONTAINER_NAME=accounts-web` to override the container name cleanup target if needed.
+
 ## Next build targets
 
 - Settings screen for currency, week start, and custom categories

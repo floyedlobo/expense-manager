@@ -1079,31 +1079,8 @@
 <body>
     <div class="app-shell">
         <div class="app-frame">
-            <header class="topbar">
-                <div class="brand">
-                    <div class="brand-copy">
-                        <span class="eyebrow">Phone-First Accounts</span>
-                        <h1>Expense Manager</h1>
-                        <p>Track worker pay, yearly fund holdbacks, loans, and business spending from a simpler phone-first app shell.</p>
-                    </div>
-                    {% if user.is_authenticated %}
-                        <div class="brand-stats">
-                            <div class="brand-stat">
-                                <strong>Expense first</strong>
-                                <span>Home keeps the month summary close while workers and expenses stay one tap away.</span>
-                            </div>
-                            <div class="brand-stat">
-                                <strong>Worker due view</strong>
-                                <span>Each worker now shows daily wage, cash due, fund held, and loan balance together.</span>
-                            </div>
-                            <div class="brand-stat">
-                                <strong>PWA ready</strong>
-                                <span>Install it on a phone and work from the same mobile shell already in place.</span>
-                            </div>
-                        </div>
-                    {% endif %}
-                </div>
-                {% if user.is_authenticated %}
+            {% if user.is_authenticated %}
+                <header class="topbar">
                     {% with current=request.resolver_match.url_name %}
                         <nav class="nav-rail desktop-only">
                             <a class="nav-link{% if current == 'dashboard' %} active{% endif %}" href="{% url 'dashboard' %}">Home</a>
@@ -1116,8 +1093,8 @@
                             </form>
                         </nav>
                     {% endwith %}
-                {% endif %}
-            </header>
+                </header>
+            {% endif %}
 
             {% if messages %}
                 <ul class="messages">
